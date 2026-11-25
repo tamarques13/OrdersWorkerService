@@ -8,20 +8,13 @@ namespace OrdersWorkerService.src.Application.Services
     {
         private const int MaxDecimalPlaces = 2;
 
-        public List<string> ValidateOrder(OrderMessageDto order)
+        public IReadOnlyList<string> ValidateOrder(OrderMessageDto order)
         {
             ArgumentNullException.ThrowIfNull(order);
 
             var errors = new List<string>();
 
             ValidateOrderFields(order, errors);
-
-            if (order.Items == null || order.Items.Count == 0)
-            {
-                errors.Add("The order must contain at least one item.");
-                return errors;
-            }
-
             ValidateOrderItems(order, errors);
 
             return errors;
@@ -29,20 +22,27 @@ namespace OrdersWorkerService.src.Application.Services
 
         private static void ValidateOrderFields(OrderMessageDto order, List<string> errors)
         {
-            if (string.IsNullOrWhiteSpace(order.OrderId))
-                errors.Add("OrderId is required.");
-
             if (!Enum.TryParse<CurrencyType>(order.Currency, out var currency)
                 || !Enum.IsDefined(currency))
             {
                 errors.Add($"Currency must be a supported value: {string.Join(", ", Enum.GetNames<CurrencyType>())}.");
             }
 
-            ValidateAmount(order.TotalAmount, nameof(order.TotalAmount), errors);
+            if (order.TotalAmount < 0)
+                errors.Add($"{nameof(order.TotalAmount)} cannot be negative.");
+
+            if (decimal.Round(order.TotalAmount, MaxDecimalPlaces) != order.TotalAmount)
+                errors.Add($"{nameof(order.TotalAmount)} can have at most {MaxDecimalPlaces} decimal places.");
         }
 
         private static void ValidateOrderItems(OrderMessageDto order, List<string> errors)
         {
+            if (order.Items == null || order.Items.Count == 0)
+            {
+                errors.Add("The order must contain at least one item.");
+                return;
+            }
+
             decimal calculatedTotal = 0;
 
             foreach (var item in order.Items!)
@@ -56,22 +56,17 @@ namespace OrdersWorkerService.src.Application.Services
                 if (item.Quantity <= 0)
                     errors.Add("Quantity must be greater than zero.");
 
-                ValidateAmount(item.UnitPrice, nameof(item.UnitPrice), errors);
+                if (item.UnitPrice < 0)
+                    errors.Add($"{nameof(item.UnitPrice)} cannot be negative.");
+
+                if (decimal.Round(item.UnitPrice, MaxDecimalPlaces) != item.UnitPrice)
+                    errors.Add($"{nameof(item.UnitPrice)} can have at most {MaxDecimalPlaces} decimal places.");
 
                 calculatedTotal += item.Quantity * item.UnitPrice;
             }
 
             if (calculatedTotal != order.TotalAmount)
                 errors.Add("TotalAmount does not match the sum of the item amounts.");
-        }
-
-        private static void ValidateAmount(decimal amount, string fieldName, List<string> errors)
-        {
-            if (amount < 0)
-                errors.Add($"{fieldName} cannot be negative.");
-
-            if (decimal.Round(amount, MaxDecimalPlaces) != amount)
-                errors.Add($"{fieldName} can have at most {MaxDecimalPlaces} decimal places.");
         }
     }
 }

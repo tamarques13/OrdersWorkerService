@@ -10,8 +10,7 @@ namespace OrdersWorkerService.src.Infrastructure.Data
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
-        protected override void OnModelCreating(
-       ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Order>(entity =>
             {
@@ -21,8 +20,7 @@ namespace OrdersWorkerService.src.Infrastructure.Data
                     .HasPrecision(18, 2);
 
                 entity.Property(o => o.Currency)
-                    .IsRequired()
-                    .HasMaxLength(3);
+                    .IsRequired();
 
                 entity.HasMany(o => o.Items)
                     .WithOne(i => i.Order)

@@ -1,4 +1,3 @@
-using OrdersWorkerService.src.Application.Enums;
 using OrdersWorkerService.src.Infrastructure.Interfaces;
 using OrdersWorkerService.src.Application.DTOs;
 using OrdersWorkerService.src.Application.Interfaces;
@@ -10,11 +9,13 @@ namespace OrdersWorkerService.src.Application.Services
     public class OrderProcessService(
         IOrderRepository orderRepository,
         IOrderItemRepository orderItemRepository,
+        IRepository repository,
         ILogger<OrderProcessService> logger)
         : IOrderProcessService
     {
         private readonly IOrderRepository _orderRepository = orderRepository;
         private readonly IOrderItemRepository _orderItemRepository = orderItemRepository;
+        private readonly IRepository _repository = repository;
         private readonly ILogger<OrderProcessService> _logger = logger;
 
         public async Task ProcessAsync(OrderMessageDto message, CancellationToken cancellationToken = default)
@@ -32,11 +33,12 @@ namespace OrdersWorkerService.src.Application.Services
                     await _orderRepository.AddAsync(order, cancellationToken);
 
                     foreach (var item in orderItem) await _orderItemRepository.AddAsync(item, cancellationToken);
+
+                    await _repository.SaveChangesAsync(cancellationToken);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Failed to save order {OrderId}.", order.Id);
-                    throw;
+                    throw new Exception($"Failed to save order {order.Id}.", ex);
                 }
             }
             else

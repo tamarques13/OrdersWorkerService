@@ -13,13 +13,11 @@ namespace OrdersWorkerService.src.Infrastructure.Repositories
             try
             {
                 await _dbContext.Orders.AddAsync(order, cancellationToken);
-                
-                await _dbContext.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {
                 _dbContext.ChangeTracker.Clear();
-                throw new Exception("Failed to Save Order in Database.\n Error: \n -", ex);
+                throw new Exception("Failed to Add Order to Orders Context.\n Error: \n -", ex);
             }
         }
     }

@@ -8,7 +8,7 @@ namespace OrdersWorkerService.src.Domain.Entities
         public DateTime OrderDate { get; private set; }
         public decimal TotalAmount { get; private set; }
         public CurrencyType Currency { get; private set; }
-        public List<OrderItem> Items { get; private set; } = new();
+        public List<OrderItem> Items { get; private set; }
 
         private Order() { }
 
@@ -22,6 +22,7 @@ namespace OrdersWorkerService.src.Domain.Entities
             OrderDate = DateTime.UtcNow;
             TotalAmount = totalAmount;
             Currency = currencytype;
+            Items = new();
         }
     }
 }

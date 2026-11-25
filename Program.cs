@@ -12,14 +12,15 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddSingleton<IOrderValidationService, OrderValidationService>();
-builder.Services.AddScoped<IOrderProcessService, OrderProcessService>();
+builder.Services.AddHostedService<BackgroundWorker>();
 
+builder.Services.AddSingleton<IOrderValidationService, OrderValidationService>();
+builder.Services.AddSingleton<IRabbitMQConnectionManager, RabbitMQConnectionManager>();
+
+builder.Services.AddScoped<IOrderProcessService, OrderProcessService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
-builder.Services.AddSingleton<IOrderConsumerService, OrderConsumerService>();
-
-builder.Services.AddHostedService<BackgroundWorker>();
+builder.Services.AddScoped<IRepository, Repository>();
 
 var host = builder.Build();
 host.Run();

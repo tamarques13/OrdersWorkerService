@@ -4,6 +4,6 @@ namespace OrdersWorkerService.src.Application.Interfaces
 {
     public interface IOrderValidationService
     {
-        List<string> ValidateOrder(OrderMessageDto order);
+        IReadOnlyList<string> ValidateOrder(OrderMessageDto order);
     }
 }

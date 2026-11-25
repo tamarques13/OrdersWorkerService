@@ -1,4 +1,3 @@
-using OrdersWorkerService.src.Application.Enums;
 using OrdersWorkerService.src.Application.DTOs;
 
 namespace OrdersWorkerService.src.Application.Interfaces

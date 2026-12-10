@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
-using OrdersWorkerService.src.Application.Interfaces;
-using OrdersWorkerService.src.Application.Services;
-using OrdersWorkerService.src.Infrastructure.Data;
-using OrdersWorkerService.src.Infrastructure.Hosting;
-using OrdersWorkerService.src.Infrastructure.Interfaces;
-using OrdersWorkerService.src.Infrastructure.RabbitMQ;
-using OrdersWorkerService.src.Infrastructure.Repositories;
+using OrdersWorkerService.Application.DTOs;
+using OrdersWorkerService.Application.Interfaces;
+using OrdersWorkerService.Application.Services;
+using OrdersWorkerService.Infrastructure.Data;
+using OrdersWorkerService.Infrastructure.Hosting;
+using OrdersWorkerService.Infrastructure.Interfaces;
+using OrdersWorkerService.Infrastructure.RabbitMQ;
+using OrdersWorkerService.Infrastructure.Repositories;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -17,6 +18,7 @@ builder.Services.AddHostedService<BackgroundWorker>();
 builder.Services.AddSingleton<IOrderValidationService, OrderValidationService>();
 builder.Services.AddSingleton<IRabbitMQConnectionManager, RabbitMQConnectionManager>();
 
+builder.Services.AddScoped<IMessageHandlerService<OrderMessageDto>, OrderMessageHandlerService>();
 builder.Services.AddScoped<IOrderProcessService, OrderProcessService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();

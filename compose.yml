@@ -42,7 +42,7 @@ services:
   order-worker:
     build:
       context: .
-      dockerfile: src/Infrastructure/Docker/Dockerfile
+      dockerfile: Dockerfile
     restart: unless-stopped
     environment:
       DOTNET_ENVIRONMENT: Development

@@ -1,7 +1,6 @@
-﻿namespace OrdersWorkerService.Application.Interfaces
+﻿namespace OrdersWorkerService.Application.Interfaces;
+
+public interface IMessageHandlerService<in TMessage>
 {
-    public interface IMessageHandlerService<in TMessage>
-    {
-        Task HandleAsync(TMessage message, CancellationToken cancellationToken);
-    }
+    Task HandleAsync(TMessage message, CancellationToken cancellationToken);
 }

@@ -1,9 +1,8 @@
 using OrdersWorkerService.Application.DTOs;
 
-namespace OrdersWorkerService.Application.Interfaces
+namespace OrdersWorkerService.Application.Interfaces;
+
+public interface IOrderProcessService
 {
-    public interface IOrderProcessService
-    {
-        Task ProcessAsync(OrderMessageDto message, CancellationToken cancellationToken);
-    }
+    Task ProcessAsync(OrderMessageDto message, CancellationToken cancellationToken);
 }

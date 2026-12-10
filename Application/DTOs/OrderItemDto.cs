@@ -2,6 +2,6 @@ namespace OrdersWorkerService.Application.DTOs;
 
 public class OrderItemDto
 {
-    public int Quantity { get; set; }
-    public decimal UnitPrice { get; set; }
+    public int Quantity { get; init; }
+    public decimal UnitPrice { get; init; }
 }

@@ -1,39 +1,38 @@
 using Microsoft.EntityFrameworkCore;
 using OrdersWorkerService.Domain.Entities;
 
-namespace OrdersWorkerService.Infrastructure.Data
+namespace OrdersWorkerService.Infrastructure.Data;
+
+public class AppDbContext : DbContext
 {
-    public class AppDbContext : DbContext
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
-
-        public DbSet<Order> Orders => Set<Order>();
-        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        modelBuilder.Entity<Order>(entity =>
         {
-            modelBuilder.Entity<Order>(entity =>
-            {
-                entity.HasKey(o => o.Id);
+            entity.HasKey(o => o.Id);
 
-                entity.Property(o => o.TotalAmount)
-                    .HasPrecision(18, 2);
+            entity.Property(o => o.TotalAmount)
+                .HasPrecision(18, 2);
 
-                entity.Property(o => o.Currency)
-                    .IsRequired();
+            entity.Property(o => o.Currency)
+                .IsRequired();
 
-                entity.HasMany(o => o.Items)
-                    .WithOne(i => i.Order)
-                    .HasForeignKey(i => i.OrderId);
-            });
+            entity.HasMany(o => o.Items)
+                .WithOne(i => i.Order)
+                .HasForeignKey(i => i.OrderId);
+        });
 
-            modelBuilder.Entity<OrderItem>(entity =>
-            {
-                entity.HasKey(i => i.Id);
+        modelBuilder.Entity<OrderItem>(entity =>
+        {
+            entity.HasKey(i => i.Id);
 
-                entity.Property(i => i.UnitPrice)
-                    .HasPrecision(18, 2);
-            });
-        }
+            entity.Property(i => i.UnitPrice)
+                .HasPrecision(18, 2);
+        });
     }
 }

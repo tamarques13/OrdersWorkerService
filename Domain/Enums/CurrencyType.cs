@@ -1,10 +1,9 @@
-namespace OrdersWorkerService.Domain.Enums
+namespace OrdersWorkerService.Domain.Enums;
+
+public enum CurrencyType
 {
-    public enum CurrencyType
-    {
-        EUR,
-        USD,
-        GBP,
-        CHF
-    }
+    EUR,
+    USD,
+    GBP,
+    CHF
 }
